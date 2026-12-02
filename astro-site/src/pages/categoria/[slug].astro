@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import PostCard from '../../components/PostCard.astro';
+import { posts, categories, url } from '../../lib/site';
+
+export function getStaticPaths() {
+  return categories.map((c) => ({ params: { slug: c.slug }, props: { category: c } }));
+}
+const { category } = Astro.props;
+const list = posts.filter((p) => p.category?.slug === category.slug);
+---
+<BaseLayout title={`${category.name} | SolusBlog`} description={`Guías de ${category.name} para Windows.`}>
+  <SiteHeader active="guias" />
+  <main class="wrap" style="padding-top:48px;padding-bottom:80px">
+    <a href={url('/blog/')} style="color:var(--chip);font-weight:700">← Todas las guías</a>
+    <h1 style="font-size:clamp(32px,5vw,48px);margin:16px 0 28px">{category.name}</h1>
+    <div class="cards">{list.map((p) => <PostCard post={p} />)}</div>
+  </main>
+  <SiteFooter />
+</BaseLayout>

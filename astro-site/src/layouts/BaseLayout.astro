@@ -1,0 +1,53 @@
+---
+import '../styles/global.css';
+const { title = 'SolusBlog', description = 'Soluciones paso a paso a los errores más comunes de Windows.' } = Astro.props;
+const beaconKey = import.meta.env.PUBLIC_BEACON_KEY;
+const metricsUrl = import.meta.env.PUBLIC_METRICS_URL;
+const apiUrl = import.meta.env.PUBLIC_API_URL ?? '';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0d111c" />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <slot />
+    {beaconKey && metricsUrl && (
+      <script is:inline defer src={`${metricsUrl}/v1/beacon.js`} data-key={beaconKey} data-site="solusblog"></script>
+    )}
+    <script is:inline define:vars={{ apiUrl, base }}>
+      window.SOLUSBLOG_API = apiUrl;
+      window.SOLUSBLOG_BASE = base;
+      // Sesion del usuario del blog (la guarda /ingresar/)
+      window.sbUser = () => { try { return JSON.parse(localStorage.getItem('sb_user') || 'null'); } catch { return null; } };
+      window.sbToken = () => localStorage.getItem('sb_token') || '';
+      window.sbLogout = () => { localStorage.removeItem('sb_token'); localStorage.removeItem('sb_user'); location.reload(); };
+      document.addEventListener('DOMContentLoaded', () => {
+        const area = document.getElementById('user-area');
+        if (area) {
+          const u = window.sbUser();
+          const next = encodeURIComponent(location.pathname + location.search);
+          area.innerHTML = u
+            ? `<span>Hola, <strong>${u.username.replace(/[<>&"]/g, '')}</strong></span><button type="button" id="logout">Salir</button>`
+            : `<a class="btn btn-outline btn-sm" href="${base}/ingresar/?next=${next}">Iniciar sesión</a>`;
+          document.getElementById('logout')?.addEventListener('click', window.sbLogout);
+        }
+      });
+      // Botones "Copiar" de los bloques de codigo
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-copy]');
+        if (!b) return;
+        navigator.clipboard.writeText(b.closest('.code').querySelector('code').innerText).then(() => {
+          b.textContent = 'Copiado'; setTimeout(() => (b.textContent = 'Copiar'), 1500);
+        });
+      });
+    </script>
+  </body>
+</html>

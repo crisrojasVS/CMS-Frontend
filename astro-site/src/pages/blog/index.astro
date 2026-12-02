@@ -1,0 +1,106 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import PostCard from '../../components/PostCard.astro';
+import { posts, categories, url, fmtDate, firstCode } from '../../lib/site';
+
+const [featured, ...rest] = posts;
+const featuredCode = featured ? firstCode(featured.content_md) : null;
+const featuredChip = featured ? (featured.title.match(/0x[0-9A-Fa-f]{4,8}/) ?? [])[0] : undefined;
+const peekText = featuredCode ? 'Solución rápida\n' + featuredCode.split('\n').slice(0, 4).join('\n') : '';
+const frequent =[...new Set(posts.map((p) => p.title.match(/0x[0-9A-Fa-f]{4,8}/)?.[0]).filter(Boolean))].slice(0, 4);
+---
+<BaseLayout title="SolusBlog · Soluciones a errores de Windows">
+  <SiteHeader active="guias" />
+  <main class="wrap" style="padding-top:64px;padding-bottom:80px">
+    <span class="code-chip">Guías para Windows 10 y 11</span>
+    <h1>Escribe el error. Encuentra la solución.</h1>
+    <p class="lead">Pasos claros para corregir errores de actualización, pantallazos azules, permisos, discos y red.</p>
+
+    <form role="search" class="search" id="sf" data-index={url('/search.json')}>
+      <label for="q" class="sr">Buscar un error</label>
+      <input class="input mono" id="q" type="search" autocomplete="off" placeholder="Código o síntoma, p. ej. 0x80070005" />
+      <button class="btn btn-primary" type="submit">Buscar</button>
+    </form>
+    {frequent.length > 0 && (
+      <p class="freq">Frecuentes: {frequent.map((c) => <button type="button" class="code-chip" data-q={c}>{c}</button>)}</p>
+    )}
+
+    <div id="categorias" class="cats" role="group" aria-label="Categorías">
+      <button type="button" class="cat-pill on" data-cat="">Todas</button>
+      {categories.map((c) => <button type="button" class="cat-pill" data-cat={c.slug}>{c.name}</button>)}
+    </div>
+
+    <h2 class="h2">Últimas guías</h2>
+    {posts.length === 0 && <p class="mute">Aún no hay guías publicadas.</p>}
+
+    {featured && (
+      <a class="card feat" href={url(`/guias/${featured.slug}/`)} data-slug={featured.slug} data-cat={featured.category?.slug ?? ''}>
+        <div class="feat-text">
+          <div class="row">
+            {featuredChip && <span class="code-chip">{featuredChip}</span>}
+            {featured.category && <span>{featured.category.name}</span>}
+          </div>
+          <h3>{featured.title}</h3>
+          <p class="mute" style="margin:0;font-size:17px">{featured.summary}</p>
+          <span class="meta">{featured.reading_minutes} min de lectura · {fmtDate(featured.published_at)}</span>
+        </div>
+        {featuredCode && <pre class="peek mono">{peekText}</pre>}
+      </a>
+    )}
+    <div class="cards" id="list" style="margin-top:20px">
+      {rest.map((p) => <PostCard post={p} />)}
+    </div>
+    <p id="none" class="mute" hidden>No encontramos guías para esa búsqueda. Prueba con el código del error.</p>
+  </main>
+  <SiteFooter />
+</BaseLayout>
+
+<script>
+  const form = document.getElementById('sf') as HTMLFormElement;
+  const q = document.getElementById('q') as HTMLInputElement;
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-slug]')];
+  let index: { slug: string; text: string }[] | null = null;
+  let cat = '';
+
+  async function apply() {
+    const term = q.value.trim().toLowerCase();
+    if (term && !index) {
+      try { index = await (await fetch(form.dataset.index!)).json(); } catch { index = []; }
+    }
+    const hits = new Set(term ? index!.filter((e) => e.text.includes(term)).map((e) => e.slug) : cards.map((c) => c.dataset.slug));
+    let shown = 0;
+    cards.forEach((c) => {
+      const ok = hits.has(c.dataset.slug!) && (!cat || c.dataset.cat === cat);
+      c.hidden = !ok; if (ok) shown++;
+    });
+    document.getElementById('none')!.hidden = shown > 0;
+  }
+  q.addEventListener('input', apply);
+  form.addEventListener('submit', (e) => { e.preventDefault(); apply(); });
+  document.querySelectorAll<HTMLElement>('[data-q]').forEach((b) => b.addEventListener('click', () => { q.value = b.dataset.q!; apply(); }));
+  document.querySelectorAll<HTMLElement>('[data-cat].cat-pill').forEach((b) => b.addEventListener('click', () => {
+    cat = b.dataset.cat!;
+    document.querySelectorAll('.cat-pill').forEach((x) => x.classList.toggle('on', x === b));
+    apply();
+  }));
+</script>
+
+<style>
+  h1 { font-weight: 800; font-size: clamp(36px, 5.5vw, 62px); line-height: 1.05; letter-spacing: -.02em; margin: 20px 0 16px; max-width: 760px; }
+  .lead { margin: 0 0 28px; max-width: 620px; font-size: 19px; color: var(--mute); }
+  .search { display: flex; flex-wrap: wrap; gap: 12px; }
+  .search .input { flex: 1 1 360px; min-height: 56px; font-size: 17px; border-color: #aab4c9; }
+  .search .btn { min-height: 56px; border-radius: 14px; }
+  .sr { position: absolute; left: -9999px; }
+  .freq { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; color: var(--mute); font-size: 14px; margin: 16px 0 0; }
+  .freq .code-chip { border: 1px solid var(--line); cursor: pointer; }
+  .cats { display: flex; flex-wrap: wrap; gap: 10px; margin: 40px 0 32px; }
+  .h2 { font-size: 28px; margin-bottom: 20px; }
+  .feat { flex-direction: row; flex-wrap: wrap; gap: 24px; align-items: center; padding: 28px; }
+  .feat-text { flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .feat h3 { font-size: 30px; }
+  .peek { flex: 1 1 280px; margin: 0; background: var(--code); border: 1px solid var(--line); border-radius: 14px; padding: 20px; font-size: 15px; line-height: 1.7; white-space: pre-wrap; overflow: hidden; }
+  [hidden] { display: none !important; }
+</style>
