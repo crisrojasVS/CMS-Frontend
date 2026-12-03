@@ -1,32 +1,37 @@
-# CMS-Frontend · SolusBlog
+# SolusBlog · Frontend
 
-Parte de **interfaz** del proyecto SolusBlog (CMS en Python + blog técnico de soluciones a errores de Windows).
-El backend (API en FastAPI, base de datos, generación y despliegue) vive en el repositorio
-[Proyecto_CMS](https://github.com/crisrojasVS/Proyecto_CMS).
+Interfaz del CMS SolusBlog (guías para errores de Windows 11), hecha con React, Vite y TypeScript.
+Solo habla con la API del CMS. El backend está en [crisrojasVS/CMS](https://github.com/crisrojasVS/CMS).
 
-## Contenido
+## Qué incluye
 
-| Carpeta | Qué es |
+| Quién | Pantallas |
 |---|---|
-| `frontend/admin/` | Panel de administración en HTML, CSS y JavaScript plano: acceso con clave, dashboard, publicaciones, editor Markdown, generar y subir, modal de borrado. |
-| `astro-site/` | Sitio público con **Astro**: landing personal, blog SolusBlog con buscador por código de error, guías con comentarios, categorías y registro/login de usuarios. |
+| Cualquiera | Guías, detalle de guía, inicio de sesión y registro |
+| Usuario | Mis publicaciones, escribir y comentar |
+| Administrador | Dashboard con analíticas, publicaciones, editor, generar y subir, pendientes, comentarios, usuarios y landing |
 
-## Requisitos
+El sitio público (Astro) no está aquí: lo genera el backend y se sube con el botón **Subir**.
 
-- Node.js 20+ y npm (para el sitio Astro).
-- La API del CMS en ejecución (el panel y el sitio la consumen por `/api/...`).
+## Correr en tu PC
 
-## Sitio público (Astro)
+Necesitas Node.js 22 o superior y la API del CMS corriendo en el puerto 8000.
 
-```bash
-cd astro-site
+```powershell
 npm install
-npm run build        # genera dist/
 ```
 
-El contenido de las guías se lee de `astro-site/src/data/site.json`, que **genera el CMS** al publicar (en este repositorio solo hay un archivo vacío de ejemplo).
-Variables opcionales de build: `ASTRO_BASE`, `ASTRO_OUT`, `PUBLIC_API_URL`, `PUBLIC_METRICS_URL`, `PUBLIC_BEACON_KEY`.
+```powershell
+npm run dev
+```
 
-## Panel de administración
+Abre <http://localhost:5173>. Si la API está en otra dirección, copia `.env.example` como `.env`
+y cambia `VITE_API_URL`.
 
-Son archivos estáticos. El CMS los sirve en `/admin/` y usa la cabecera `X-Admin-Key` para autenticar. Incluye una copia local de `markdown-it` para la vista previa del editor.
+## Vercel
+
+1. Importa este repositorio (Framework: **Vite**).
+2. Agrega la variable `VITE_API_URL` con la dirección HTTPS de la API, sin `/api` ni `/` final.
+3. En el backend, pon la URL del panel en `APP_URL` y `CORS_ORIGINS`.
+
+Las direcciones del despliegue actual están en [DEPLOY.md](DEPLOY.md).

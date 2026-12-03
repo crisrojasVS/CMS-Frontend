@@ -1,0 +1,29 @@
+/* Vistas públicas y del usuario normal (no están en Figma, usan sus mismos colores) */
+.public { display: flex; flex-direction: column; min-height: 100vh; }
+.public-header { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 18px max(20px, calc((100% - 1120px) / 2)); background: rgba(13, 19, 34, 0.9); border-bottom: 1px solid var(--border); }
+.public-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.public-link { padding: 8px 14px; border-radius: 10px; border: 1px solid transparent; font-weight: 500; color: var(--text-2); }
+.public-link.active { color: var(--cyan); background: rgba(34, 211, 238, 0.12); border-color: rgba(34, 211, 238, 0.35); }
+.public-main { flex: 1; width: min(1160px, 100%); margin: 0 auto; padding: 28px 20px; }
+.public-footer { padding: 20px; border-top: 1px solid var(--border); text-align: center; font-size: 12px; color: var(--muted); }
+.public-stack { display: flex; flex-direction: column; gap: 20px; }
+.public-stack.narrow { width: 100%; max-width: 860px; margin: 0 auto; }
+.public-stack.tight { gap: 10px; }
+.public-hero { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 36px; background: linear-gradient(149deg, color-mix(in srgb, var(--site-primary, var(--cyan)) 14%, transparent), color-mix(in srgb, var(--site-secondary, var(--violet)) 22%, transparent) 71%); }
+.public-hero h1 { max-width: 720px; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; }
+.public-hero p, .guide-header p { color: var(--text-2); line-height: 22px; }
+.public-search { width: min(520px, 100%); padding-block: 14px; }
+.guide-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 20px; }
+.guide-card { display: flex; flex-direction: column; overflow: hidden; }
+.guide-card:hover { border-color: var(--cyan); }
+.guide-card > img { width: 100%; height: 150px; object-fit: cover; }
+.guide-card > div { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 20px; overflow-wrap: anywhere; }
+.guide-card h2 { font-size: 18px; }
+.guide-card p { font-size: 13px; line-height: 20px; color: var(--text-2); }
+.guide-header { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; overflow-wrap: anywhere; }
+.guide-header h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.2; }
+.guide-cover { max-width: 100%; border-radius: 16px; }
+.guide-content { padding: 28px; font-size: 15px; }
+.comment { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; }
+.narrow .content-card { min-height: 440px; flex: none; }
+.login-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--cyan); }
